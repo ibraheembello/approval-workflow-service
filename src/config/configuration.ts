@@ -26,6 +26,7 @@ export interface DatabaseConfig {
 }
 
 export interface ThrottleConfig {
+  enabled: boolean;
   ttlMs: number;
   limit: number;
 }
@@ -74,6 +75,7 @@ export function loadConfiguration(): AppConfiguration {
       logging: env.DATABASE_LOGGING,
     },
     throttle: {
+      enabled: env.THROTTLE_ENABLED,
       ttlMs: env.THROTTLE_TTL_MS,
       limit: env.THROTTLE_LIMIT,
     },

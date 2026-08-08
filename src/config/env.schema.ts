@@ -71,6 +71,13 @@ export const envSchema = z.object({
   // effectively is.
   IDEMPOTENCY_RETENTION_HOURS: z.coerce.number().int().positive().default(24),
 
+  // Only the literal string "false" turns rate limiting off, so it cannot be
+  // disabled by an empty or misspelt value.
+  THROTTLE_ENABLED: z
+    .string()
+    .default('true')
+    .transform((value) => value.trim().toLowerCase() !== 'false'),
+
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
 });
