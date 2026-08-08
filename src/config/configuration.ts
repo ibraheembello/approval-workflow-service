@@ -1,0 +1,65 @@
+import { validateEnv } from './env.schema';
+
+/**
+ * The single place in the codebase that reads `process.env`. Everything else
+ * takes configuration from `ConfigService`, which keeps the environment
+ * contract in one file and makes the settings trivially stubbable in tests.
+ */
+
+export interface AppConfig {
+  nodeEnv: 'development' | 'test' | 'production';
+  isProduction: boolean;
+  port: number;
+  apiPrefix: string;
+  logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace';
+  corsOrigins: string[];
+}
+
+export interface DatabaseConfig {
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  name: string;
+  ssl: boolean;
+  logging: boolean;
+}
+
+export interface ThrottleConfig {
+  ttlMs: number;
+  limit: number;
+}
+
+export interface AppConfiguration {
+  app: AppConfig;
+  database: DatabaseConfig;
+  throttle: ThrottleConfig;
+}
+
+export function loadConfiguration(): AppConfiguration {
+  const env = validateEnv(process.env);
+
+  return {
+    app: {
+      nodeEnv: env.NODE_ENV,
+      isProduction: env.NODE_ENV === 'production',
+      port: env.PORT,
+      apiPrefix: env.API_PREFIX,
+      logLevel: env.LOG_LEVEL,
+      corsOrigins: env.CORS_ORIGINS,
+    },
+    database: {
+      host: env.DATABASE_HOST,
+      port: env.DATABASE_PORT,
+      username: env.DATABASE_USER,
+      password: env.DATABASE_PASSWORD,
+      name: env.DATABASE_NAME,
+      ssl: env.DATABASE_SSL,
+      logging: env.DATABASE_LOGGING,
+    },
+    throttle: {
+      ttlMs: env.THROTTLE_TTL_MS,
+      limit: env.THROTTLE_LIMIT,
+    },
+  };
+}
