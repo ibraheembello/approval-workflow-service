@@ -1,10 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { LoggerModule } from 'nestjs-pino';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { RolesGuard } from './common/guards/roles.guard';
+import { ThrottlerResponseGuard } from './common/guards/throttler-response.guard';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import {
   AppConfig,
@@ -14,7 +17,9 @@ import {
 } from './config/configuration';
 import { buildLoggerOptions } from './config/logger.config';
 import { buildDataSourceOptions } from './database/data-source.options';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -44,12 +49,24 @@ import { HealthModule } from './modules/health/health.module';
       },
     }),
 
+    AuthModule,
+    UsersModule,
     HealthModule,
   ],
   providers: [
-    // Rate limiting is on by default for every route. Endpoints that should
-    // not be limited opt out explicitly with @SkipThrottle.
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    // Guard order matters and follows cost. Rate limiting is cheapest and
+    // runs first. Authentication resolves the caller. Roles then filters on
+    // the caller the previous guard attached.
+
+    // On by default for every route. Endpoints that should not be limited opt
+    // out explicitly with @SkipThrottle.
+    { provide: APP_GUARD, useClass: ThrottlerResponseGuard },
+
+    // Every route requires a token unless it is marked @Public. A new
+    // endpoint whose author forgets to think about access is closed, not open.
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+
+    { provide: APP_GUARD, useClass: RolesGuard },
 
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
     { provide: APP_FILTER, useClass: HttpExceptionFilter },

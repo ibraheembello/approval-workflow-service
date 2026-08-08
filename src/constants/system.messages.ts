@@ -18,6 +18,22 @@ export const UNAUTHENTICATED =
   'Authentication is required to access this resource.';
 export const FORBIDDEN = 'You are not permitted to perform this action.';
 
+/* Authentication */
+export const AUTH_LOGIN_SUCCESSFUL = 'Signed in successfully.';
+export const AUTH_TOKEN_MISSING =
+  'A bearer token is required. Send it as: Authorization: Bearer <token>.';
+export const AUTH_TOKEN_INVALID =
+  'Your session is not valid. Sign in again to continue.';
+// Identical wording whether the address is unknown or the password is wrong.
+// Distinguishing them would turn this endpoint into a way to discover which
+// addresses have accounts.
+export const AUTH_INVALID_CREDENTIALS = 'Email or password is incorrect.';
+export const AUTH_ACCOUNT_INACTIVE =
+  'This account has been deactivated. Contact an administrator.';
+export const AUTH_INSUFFICIENT_ROLE = 'Your role does not permit this action.';
+export const AUTH_LOGIN_THROTTLE =
+  'Too many sign in attempts. Wait a moment and try again.';
+
 /* Health */
 export const HEALTH_OK = 'Service is healthy.';
 export const HEALTH_DATABASE_UNAVAILABLE =

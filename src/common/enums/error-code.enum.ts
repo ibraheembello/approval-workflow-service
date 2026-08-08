@@ -21,6 +21,22 @@ export enum ErrorCode {
   /** Caller exceeded the configured rate limit. */
   RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED',
 
+  /** No bearer token was supplied. */
+  AUTH_TOKEN_MISSING = 'AUTH_TOKEN_MISSING',
+
+  /** The token is malformed, expired, signed with the wrong key, or its
+   * subject no longer exists. Deliberately one code for all of those. */
+  AUTH_TOKEN_INVALID = 'AUTH_TOKEN_INVALID',
+
+  /** Email and password did not match an account. */
+  AUTH_INVALID_CREDENTIALS = 'AUTH_INVALID_CREDENTIALS',
+
+  /** The account exists but has been deactivated. */
+  AUTH_ACCOUNT_INACTIVE = 'AUTH_ACCOUNT_INACTIVE',
+
+  /** The caller's role is not one this endpoint accepts. */
+  AUTH_INSUFFICIENT_ROLE = 'AUTH_INSUFFICIENT_ROLE',
+
   /** The service is up but a dependency it needs is not. */
   HEALTH_DATABASE_UNAVAILABLE = 'HEALTH_DATABASE_UNAVAILABLE',
 
