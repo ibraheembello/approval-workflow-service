@@ -37,6 +37,30 @@ export enum ErrorCode {
   /** The caller's role is not one this endpoint accepts. */
   AUTH_INSUFFICIENT_ROLE = 'AUTH_INSUFFICIENT_ROLE',
 
+  /**
+   * No request with that id that this caller is entitled to see.
+   *
+   * Returned both when the request does not exist and when it exists in
+   * another department. Telling those apart would let anyone confirm which
+   * request ids are real by walking them.
+   */
+  REQUEST_NOT_FOUND = 'REQUEST_NOT_FOUND',
+
+  /** The request is not in a state this action can be applied to. */
+  REQUEST_INVALID_TRANSITION = 'REQUEST_INVALID_TRANSITION',
+
+  /** The caller's role does not decide requests. */
+  REQUEST_DECISION_NOT_PERMITTED = 'REQUEST_DECISION_NOT_PERMITTED',
+
+  /** A reviewer tried to decide another department's request. */
+  REQUEST_DIFFERENT_DEPARTMENT = 'REQUEST_DIFFERENT_DEPARTMENT',
+
+  /** Someone tried to decide the request they raised. */
+  REQUEST_SELF_DECISION = 'REQUEST_SELF_DECISION',
+
+  /** Someone other than the original requester tried to resubmit. */
+  REQUEST_NOT_OWNER = 'REQUEST_NOT_OWNER',
+
   /** The service is up but a dependency it needs is not. */
   HEALTH_DATABASE_UNAVAILABLE = 'HEALTH_DATABASE_UNAVAILABLE',
 

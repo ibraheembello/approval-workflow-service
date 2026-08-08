@@ -19,6 +19,7 @@ import { buildLoggerOptions } from './config/logger.config';
 import { buildDataSourceOptions } from './database/data-source.options';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
+import { RequestsModule } from './modules/requests/requests.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -51,6 +52,7 @@ import { UsersModule } from './modules/users/users.module';
 
     AuthModule,
     UsersModule,
+    RequestsModule,
     HealthModule,
   ],
   providers: [
