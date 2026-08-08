@@ -1,0 +1,78 @@
+name: approval-workflow-service
+
+services:
+  # Primary database for local development.
+  # Published on a high port so it cannot collide with a Postgres already
+  # installed on the host, which commonly holds 5432 and 5433.
+  postgres:
+    image: postgres:16-alpine
+    container_name: approval-workflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-approval_user}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-approval_local_password}
+      POSTGRES_DB: ${DATABASE_NAME:-approval_workflow}
+    ports:
+      - '${DATABASE_PORT:-15432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${DATABASE_USER:-approval_user} -d ${DATABASE_NAME:-approval_workflow}',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Separate database for the integration suite.
+  # Stored in memory and never persisted, so every run starts from a known
+  # empty state and the suite can never damage development data.
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: approval-workflow-postgres-test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${TEST_DATABASE_USER:-approval_user}
+      POSTGRES_PASSWORD: ${TEST_DATABASE_PASSWORD:-approval_local_password}
+      POSTGRES_DB: ${TEST_DATABASE_NAME:-approval_workflow_test}
+    ports:
+      - '${TEST_DATABASE_PORT:-15433}:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${TEST_DATABASE_USER:-approval_user} -d ${TEST_DATABASE_NAME:-approval_workflow_test}',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # The API itself. Opt in with `docker compose --profile app up`, because the
+  # usual development loop runs the service on the host against the database
+  # containers above.
+  api:
+    profiles: ['app']
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: approval-workflow-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Inside the compose network the database is reachable by service name on
+      # its internal port, not by the host port published above.
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+    ports:
+      - '${PORT:-3000}:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
