@@ -34,6 +34,28 @@ export const AUTH_INSUFFICIENT_ROLE = 'Your role does not permit this action.';
 export const AUTH_LOGIN_THROTTLE =
   'Too many sign in attempts. Wait a moment and try again.';
 
+/* Requests */
+export const REQUEST_SUBMITTED = 'Request submitted.';
+export const REQUEST_RETRIEVED = 'Request retrieved.';
+export const REQUEST_LIST_RETRIEVED = 'Requests retrieved.';
+export const REQUEST_DECISION_RECORDED = 'Decision recorded.';
+export const REQUEST_RESUBMITTED = 'Request resubmitted for review.';
+export const REQUEST_COMMENT_ADDED = 'Comment added.';
+
+// Identical whether the request does not exist or belongs to another
+// department. Telling those apart would let anyone confirm which ids are real.
+export const REQUEST_NOT_FOUND = 'No request was found with that id.';
+export const REQUEST_DECISION_NOT_PERMITTED =
+  'Only reviewers and administrators can decide requests.';
+export const REQUEST_DIFFERENT_DEPARTMENT =
+  'You can only decide requests raised for your own department.';
+export const REQUEST_SELF_DECISION =
+  'You cannot decide a request you raised yourself.';
+export const REQUEST_NOT_OWNER =
+  'Only the person who raised a request can resubmit it.';
+export const REQUEST_WRITE_THROTTLE =
+  'Too many changes to requests. Wait a moment and try again.';
+
 /* Health */
 export const HEALTH_OK = 'Service is healthy.';
 export const HEALTH_DATABASE_UNAVAILABLE =
