@@ -29,6 +29,7 @@
     "migration:run:prod": "typeorm migration:run -d dist/database/data-source.js",
     "migration:revert": "pnpm typeorm migration:revert",
     "migration:show": "pnpm typeorm migration:show",
+    "seed": "ts-node -r tsconfig-paths/register src/database/seeds/run-seed.ts",
     "prepare": "husky"
   },
   "lint-staged": {
@@ -61,6 +62,7 @@
     "@nestjs/common": "^11.1.28",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.1.28",
+    "@nestjs/jwt": "^11.0.2",
     "@nestjs/platform-express": "^11.1.28",
     "@nestjs/swagger": "^11.4.6",
     "@nestjs/throttler": "^6.5.0",
