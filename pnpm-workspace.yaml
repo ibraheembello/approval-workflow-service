@@ -1,0 +1,9 @@
+# Install scripts are denied by default. Each package below is an explicit,
+# reviewed decision about whether it may execute code during install.
+allowBuilds:
+  # Native binding for the ESLint module resolver. Needed for linting to run.
+  unrs-resolver: true
+
+  # Analytics telemetry pulled in transitively. Nothing depends on it working,
+  # so it does not get to run code on this machine or in CI.
+  '@scarf/scarf': false
