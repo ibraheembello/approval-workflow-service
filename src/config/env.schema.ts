@@ -66,6 +66,11 @@ export const envSchema = z.object({
   // Used only by the seed script, which refuses to run in production.
   SEED_PASSWORD: z.string().min(8).default('ChangeMe123!'),
 
+  // How long a retried request can still be answered from the stored
+  // response. Beyond this, a repeat is treated as a new request, which it
+  // effectively is.
+  IDEMPOTENCY_RETENTION_HOURS: z.coerce.number().int().positive().default(24),
+
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
 });

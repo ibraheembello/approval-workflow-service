@@ -56,6 +56,14 @@ export const REQUEST_NOT_OWNER =
 export const REQUEST_WRITE_THROTTLE =
   'Too many changes to requests. Wait a moment and try again.';
 
+/* Idempotency */
+export const IDEMPOTENCY_KEY_INVALID =
+  'Idempotency-Key must be 8 to 200 characters using letters, digits, and the characters _ . : and -.';
+export const IDEMPOTENCY_KEY_REUSED =
+  'This Idempotency-Key was already used for a different request. Use a new key for a new operation.';
+export const IDEMPOTENCY_REQUEST_IN_PROGRESS =
+  'An earlier request with this Idempotency-Key is still being processed. Retry shortly.';
+
 /* Health */
 export const HEALTH_OK = 'Service is healthy.';
 export const HEALTH_DATABASE_UNAVAILABLE =
