@@ -46,6 +46,26 @@ export const envSchema = z.object({
   DATABASE_SSL: flag,
   DATABASE_LOGGING: flag,
 
+  // A short secret is a guessable secret. Refusing to start is better than
+  // running with tokens anyone can forge, so there is no default here: an
+  // operator has to supply one.
+  JWT_SECRET: z
+    .string()
+    .min(32, 'must be at least 32 characters so it cannot be guessed'),
+  // A bare number of seconds, or a number with a unit: 30s, 15m, 1h, 7d.
+  // Validated here so a typo like "1 hour" is caught at startup rather than
+  // producing tokens with a surprising lifetime.
+  JWT_EXPIRES_IN: z
+    .string()
+    .regex(
+      /^\d+(ms|s|m|h|d|w|y)?$/,
+      'must be a number optionally followed by ms, s, m, h, d, w or y (for example 15m or 1h)',
+    )
+    .default('1h'),
+
+  // Used only by the seed script, which refuses to run in production.
+  SEED_PASSWORD: z.string().min(8).default('ChangeMe123!'),
+
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
 });

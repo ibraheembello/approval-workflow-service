@@ -30,10 +30,21 @@ export interface ThrottleConfig {
   limit: number;
 }
 
+export interface JwtConfig {
+  secret: string;
+  expiresIn: string;
+}
+
+export interface SeedConfig {
+  password: string;
+}
+
 export interface AppConfiguration {
   app: AppConfig;
   database: DatabaseConfig;
   throttle: ThrottleConfig;
+  jwt: JwtConfig;
+  seed: SeedConfig;
 }
 
 export function loadConfiguration(): AppConfiguration {
@@ -60,6 +71,13 @@ export function loadConfiguration(): AppConfiguration {
     throttle: {
       ttlMs: env.THROTTLE_TTL_MS,
       limit: env.THROTTLE_LIMIT,
+    },
+    jwt: {
+      secret: env.JWT_SECRET,
+      expiresIn: env.JWT_EXPIRES_IN,
+    },
+    seed: {
+      password: env.SEED_PASSWORD,
     },
   };
 }
