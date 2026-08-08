@@ -35,6 +35,10 @@ export interface JwtConfig {
   expiresIn: string;
 }
 
+export interface IdempotencyConfig {
+  retentionHours: number;
+}
+
 export interface SeedConfig {
   password: string;
 }
@@ -44,6 +48,7 @@ export interface AppConfiguration {
   database: DatabaseConfig;
   throttle: ThrottleConfig;
   jwt: JwtConfig;
+  idempotency: IdempotencyConfig;
   seed: SeedConfig;
 }
 
@@ -75,6 +80,9 @@ export function loadConfiguration(): AppConfiguration {
     jwt: {
       secret: env.JWT_SECRET,
       expiresIn: env.JWT_EXPIRES_IN,
+    },
+    idempotency: {
+      retentionHours: env.IDEMPOTENCY_RETENTION_HOURS,
     },
     seed: {
       password: env.SEED_PASSWORD,

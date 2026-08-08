@@ -61,6 +61,15 @@ export enum ErrorCode {
   /** Someone other than the original requester tried to resubmit. */
   REQUEST_NOT_OWNER = 'REQUEST_NOT_OWNER',
 
+  /** The Idempotency-Key header is present but malformed. */
+  IDEMPOTENCY_KEY_INVALID = 'IDEMPOTENCY_KEY_INVALID',
+
+  /** The key was already used for a different request. */
+  IDEMPOTENCY_KEY_REUSED = 'IDEMPOTENCY_KEY_REUSED',
+
+  /** The original request using this key has not finished yet. */
+  IDEMPOTENCY_REQUEST_IN_PROGRESS = 'IDEMPOTENCY_REQUEST_IN_PROGRESS',
+
   /** The service is up but a dependency it needs is not. */
   HEALTH_DATABASE_UNAVAILABLE = 'HEALTH_DATABASE_UNAVAILABLE',
 

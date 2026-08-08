@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -19,6 +20,8 @@ import {
 } from '../../../common/interfaces/envelope.interface';
 import * as SYS_MSG from '../../../constants/system.messages';
 import { AuthenticatedUser } from '../../auth/interfaces/authenticated-user.interface';
+import { Idempotent } from '../../idempotency/decorators/idempotent.decorator';
+import { IdempotencyInterceptor } from '../../idempotency/interceptors/idempotency.interceptor';
 import { UserRole } from '../../users/enums/user-role.enum';
 import {
   CommentRequestDocs,
@@ -51,6 +54,10 @@ export class RequestsController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @Throttle(WRITE_THROTTLE)
+  // A retried submission must not raise the same request twice. Send an
+  // Idempotency-Key and a repeat returns the original request instead.
+  @Idempotent()
+  @UseInterceptors(IdempotencyInterceptor)
   @SubmitRequestDocs()
   async submit(
     @CurrentUser() actor: AuthenticatedUser,
@@ -99,6 +106,12 @@ export class RequestsController {
   @HttpCode(HttpStatus.OK)
   @Roles(UserRole.REVIEWER, UserRole.ADMIN)
   @Throttle(WRITE_THROTTLE)
+  // The row lock already stops two decisions both being applied. This covers
+  // the other failure: a reviewer whose connection dropped after the decision
+  // succeeded, who would otherwise retry and receive a 422 indistinguishable
+  // from a genuine refusal.
+  @Idempotent()
+  @UseInterceptors(IdempotencyInterceptor)
   @DecideRequestDocs()
   async decide(
     @CurrentUser() actor: AuthenticatedUser,
