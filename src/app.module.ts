@@ -48,7 +48,16 @@ import { UsersModule } from './modules/users/users.module';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
         const throttle = config.getOrThrow<ThrottleConfig>('throttle');
-        return [{ ttl: throttle.ttlMs, limit: throttle.limit }];
+
+        return {
+          throttlers: [{ ttl: throttle.ttlMs, limit: throttle.limit }],
+          // Lets the limits be switched off for a whole process. Used by the
+          // integration suite, where hundreds of calls in a few seconds would
+          // otherwise be throttled and every failure would look like a broken
+          // endpoint rather than a hit limit. Defaults to on, so switching it
+          // off has to be deliberate.
+          skipIf: () => !throttle.enabled,
+        };
       },
     }),
 
@@ -66,7 +75,9 @@ import { UsersModule } from './modules/users/users.module';
     // the caller the previous guard attached.
 
     // On by default for every route. Endpoints that should not be limited opt
-    // out explicitly with @SkipThrottle.
+    // out explicitly with @SkipThrottle. It can also be switched off wholesale
+    // through configuration, which is how the integration suite avoids being
+    // throttled in tests that are not about rate limiting.
     { provide: APP_GUARD, useClass: ThrottlerResponseGuard },
 
     // Every route requires a token unless it is marked @Public. A new

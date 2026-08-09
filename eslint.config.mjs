@@ -48,4 +48,20 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // The integration suite reads response bodies through supertest, which
+    // types `body` as `any`. Asserting on it would otherwise mean a cast on
+    // every line, which adds noise to the tests without adding any real
+    // safety: an assertion that reads the wrong field fails immediately.
+    //
+    // Writing `any` ourselves is still an error, and the source rules are
+    // untouched.
+    files: ['test/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+    },
+  },
 );
