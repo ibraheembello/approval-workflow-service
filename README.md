@@ -21,6 +21,7 @@ Built with NestJS, TypeScript and PostgreSQL.
 - [Architecture](#architecture)
 - [Data model](#data-model)
 - [How correctness is protected](#how-correctness-is-protected)
+- [Verified behaviour](#verified-behaviour)
 - [Testing](#testing)
 - [Configuration](#configuration)
 - [Operations](#operations)
@@ -594,6 +595,76 @@ that is the threat the trigger answers. One test checks the trigger is
 installed at all: without it, every other test in that file would pass by
 accident if a migration dropped it, since a table with no trigger simply allows
 the writes.
+
+---
+
+## Verified behaviour
+
+Every image below is a real capture from a running service, not an
+illustration. They were taken against a freshly migrated and seeded database
+and can be reproduced with the commands shown in them.
+
+### The API surface
+
+All eight endpoints. The padlocks mark the routes that require a token, which
+is every route except sign in and health.
+
+![Swagger UI showing the eight endpoints](docs/images/swagger-overview.png)
+
+### Approving a request
+
+A reviewer approves an open request. The response carries the updated request,
+its new version, the decision time, and the full history.
+
+![Swagger UI approving a request, 200](docs/images/swagger-approve-200.png)
+
+### The same call again
+
+The state machine refuses it. The message names the current state and what is
+possible from it, and the `requestId` in the body matches the `x-request-id`
+header, which is how an operator ties a user's report to a log line.
+
+![Swagger UI refusing a second decision, 422](docs/images/swagger-approve-422.png)
+
+### The append only history
+
+Reading a decided request returns every step it went through, oldest first.
+
+![Swagger UI showing a request and its full history](docs/images/swagger-history.png)
+
+### The whole workflow over HTTP
+
+Submitted, hidden from another department's reviewer, returned for correction,
+refused a second decision, refused a resubmission by the wrong person,
+corrected by its owner, approved, then commented on after the decision.
+
+![The full workflow run with curl](docs/images/walkthrough.png)
+
+### Six approvals at the same instant
+
+The row lock in action. One call succeeds, five are refused, the version moves
+once, and exactly one decision is recorded.
+
+![Six simultaneous approvals, one winner](docs/images/concurrency.png)
+
+### The database refusing invalid writes
+
+These statements bypass the API entirely and go straight at the tables, which
+is the threat the trigger and the check constraints exist to answer.
+
+![The database refusing tampering](docs/images/database-guarantees.png)
+
+### Migrations and seed
+
+![Migrations and seed output](docs/images/migrations.png)
+
+### Format, lint, build and unit tests
+
+![Format, lint, build and unit tests all passing](docs/images/gates.png)
+
+### Integration tests against a real PostgreSQL
+
+![Ninety integration tests passing](docs/images/e2e.png)
 
 ---
 

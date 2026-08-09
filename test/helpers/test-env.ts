@@ -10,7 +10,9 @@ import { config as loadDotenv } from 'dotenv';
  * data by accident.
  */
 export function applyTestEnvironment(): void {
-  loadDotenv();
+  // quiet, because dotenv otherwise prints promotional tips into the
+  // output of every command that loads configuration.
+  loadDotenv({ quiet: true });
 
   process.env.NODE_ENV = 'test';
 

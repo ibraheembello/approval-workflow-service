@@ -11,7 +11,9 @@ import { buildDataSourceOptions } from './data-source.options';
  * reusing exactly the same configuration and connection options the running
  * service uses.
  */
-loadDotenv();
+// quiet, because dotenv otherwise prints promotional tips into the output of
+// every command that loads configuration.
+loadDotenv({ quiet: true });
 
 const { database } = loadConfiguration();
 

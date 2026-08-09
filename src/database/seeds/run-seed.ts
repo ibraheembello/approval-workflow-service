@@ -11,7 +11,9 @@ import { SEED_USERS, seedUsers } from './seed-users';
  * Run with: pnpm seed
  */
 async function run(): Promise<void> {
-  loadDotenv();
+  // quiet, because dotenv otherwise prints promotional tips into the
+  // output of every command that loads configuration.
+  loadDotenv({ quiet: true });
 
   const { app, seed } = loadConfiguration();
 
